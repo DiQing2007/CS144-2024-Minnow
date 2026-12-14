@@ -3,6 +3,7 @@
 #include "byte_stream.hh"
 #include "tcp_receiver_message.hh"
 #include "tcp_sender_message.hh"
+#include "wrapping_integers.hh"
 
 #include <cstdint>
 #include <functional>
@@ -10,13 +11,18 @@
 #include <memory>
 #include <optional>
 #include <queue>
+#include <sys/types.h>
+#include <utility>
 
 class TCPSender
 {
 public:
   /* Construct TCP sender with given default Retransmission Timeout and possible ISN */
   TCPSender( ByteStream&& input, Wrap32 isn, uint64_t initial_RTO_ms )
-    : input_( std::move( input ) ), isn_( isn ), initial_RTO_ms_( initial_RTO_ms )
+    : input_( std::move( input ) )
+    , isn_( isn )
+    , initial_RTO_ms_( initial_RTO_ms )
+    , current_RTO_ms_( initial_RTO_ms_ )
   {}
 
   /* Generate an empty TCPSenderMessage */
@@ -48,4 +54,15 @@ private:
   ByteStream input_;
   Wrap32 isn_;
   uint64_t initial_RTO_ms_;
+  uint64_t current_RTO_ms_;
+  std::queue<TCPSenderMessage> unconfirmedList {};
+  uint64_t passedTime = 0;
+  uint64_t retransmissionTime = 0;
+  uint16_t window_size = 1;
+  bool isSyn = false;
+  uint64_t sentNumbers = 0;
+  uint64_t senquenceNumbers = 0;
+  bool isTimerStarted = false;
+  uint64_t ack = 0;
+  bool isFin = false;
 };

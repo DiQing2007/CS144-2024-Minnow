@@ -1,6 +1,13 @@
 #pragma once
 
 #include "byte_stream.hh"
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string_view>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 class Reassembler
 {
@@ -42,4 +49,13 @@ public:
 
 private:
   ByteStream output_; // the Reassembler writes to this ByteStream
+  uint64_t nextBite = 0;
+  uint64_t tail = 0;
+  struct compare
+  {
+    bool operator()( const std::tuple<uint64_t, std::string, bool>& i1,
+                     const std::tuple<uint64_t, std::string, bool>& i2 ) const
+    { return get<0>( i1 ) < get<0>( i2 ); }
+  };
+  std::set<std::tuple<uint64_t, std::string, bool>, compare> tmpStored {};
 };

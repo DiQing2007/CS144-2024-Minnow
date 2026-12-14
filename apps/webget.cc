@@ -1,4 +1,6 @@
+#include "address.hh"
 #include "socket.hh"
+#include "tcp_minnow_socket.hh"
 
 #include <cstdlib>
 #include <iostream>
@@ -9,8 +11,20 @@ using namespace std;
 
 void get_URL( const string& host, const string& path )
 {
-  cerr << "Function called: get_URL(" << host << ", " << path << ")\n";
-  cerr << "Warning: get_URL() has not been implemented yet.\n";
+  auto address = Address { host, "http" };
+  CS144TCPSocket Tcpconnect {};
+  Tcpconnect.connect( address );
+  string tmp;
+  tmp += "GET " + path + " HTTP/1.1" + "\r\n";
+  tmp += "Host: " + host + "\r\n";
+  tmp += "connection: close\r\n";
+  tmp += "\r\n";
+  Tcpconnect.write( tmp );
+  while ( !Tcpconnect.eof() ) {
+    Tcpconnect.read( tmp );
+    cout << tmp;
+  }
+  Tcpconnect.wait_until_closed();
 }
 
 int main( int argc, char* argv[] )
