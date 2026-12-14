@@ -5,7 +5,6 @@
 #include <cmath>
 #include <cstdint>
 #include <deque>
-#include <iostream>
 #include <type_traits>
 
 using namespace std;
@@ -38,8 +37,6 @@ void TCPSender::push( const TransmitFunction& transmit )
                                                                                            : false
                                   : false,
                                 reader().has_error() };
-    cout << "this is the " << i << "index" << endl;
-    cout << "and the payload size is " << makePake.payload.size() << endl;
     transmit( makePake );
     isFin = makePake.FIN;
     isSyn = true;
