@@ -45,7 +45,7 @@ void NetworkInterface::send_datagram( const InternetDatagram& dgram, const Addre
   } else {
     unsendDgram[next_hop.ipv4_numeric()].push_back( dgram );
     if ( !sentArpPasstime.contains( next_hop.ipv4_numeric() )
-         || ( sentArpPasstime[next_hop.ipv4_numeric()] > 5000 ) ) {
+         || ( sentArpPasstime[next_hop.ipv4_numeric()] >= 5000 ) ) {
       ARPMessage arpmessage {};
       arpmessage.sender_ip_address = ip_address_.ipv4_numeric();
       arpmessage.sender_ethernet_address = ethernet_address_;
@@ -86,7 +86,7 @@ void NetworkInterface::recv_frame( const EthernetFrame& frame )
           }
           unsendDgram.erase( p.sender_ip_address );
         }
-        if ( frame.header.dst == ETHERNET_BROADCAST && p.target_ip_address == this->ip_address_.ipv4_numeric() ) {
+        if ( p.opcode == ARPMessage::OPCODE_REQUEST && p.target_ip_address == this->ip_address_.ipv4_numeric() ) {
           auto reply = ARPMessage {};
           reply.sender_ip_address = ip_address_.ipv4_numeric();
           reply.sender_ethernet_address = ethernet_address_;
