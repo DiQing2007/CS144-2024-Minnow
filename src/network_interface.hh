@@ -1,10 +1,14 @@
 #pragma once
 
-#include <queue>
-
 #include "address.hh"
 #include "ethernet_frame.hh"
+#include "ethernet_header.hh"
 #include "ipv4_datagram.hh"
+#include <cstdint>
+#include <map>
+#include <queue>
+#include <utility>
+#include <vector>
 
 // A "network interface" that connects IP (the internet layer, or network layer)
 // with Ethernet (the network access layer, or link layer).
@@ -81,4 +85,7 @@ private:
 
   // Datagrams that have been received
   std::queue<InternetDatagram> datagrams_received_ {};
+  std::map<uint32_t, std::pair<EthernetAddress, uint64_t>> rapCache {};
+  std::map<uint32_t, std::vector<InternetDatagram>> unsendDgram {};
+  std::map<uint32_t, uint64_t> sentArpPasstime {};
 };

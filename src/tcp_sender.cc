@@ -28,15 +28,25 @@ void TCPSender::push( const TransmitFunction& transmit )
   read( input_.reader(),
         min( { reader().bytes_buffered(), static_cast<uint64_t>( window_sizee - senquenceNumbers - !isSyn ) } ),
         con );
-  for ( size_t i = 0; i < con.size() + !isFin + !isSyn; i += TCPConfig::MAX_PAYLOAD_SIZE ) {
+  for ( size_t i = 0;
+        i < con.size() || !isSyn || ( window_sizee > senquenceNumbers && reader().is_finished() && !isFin );
+        i += TCPConfig::MAX_PAYLOAD_SIZE ) {
+    // TCPSenderMessage makePake {
+    //   Wrap32::wrap( sentNumbers, isn_ ),
+    //   !isSyn,
+    //   con.substr( i, min( TCPConfig::MAX_PAYLOAD_SIZE, con.size() - i ) ),
+    //   min( TCPConfig::MAX_PAYLOAD_SIZE, con.size() - i ) < window_sizee - senquenceNumbers - !isSyn
+    //     ? i + TCPConfig::MAX_PAYLOAD_SIZE >= con.size() + !isSyn ? reader().is_finished() : false
+    //     : false,
+    //   reader().has_error() };
     TCPSenderMessage makePake { Wrap32::wrap( sentNumbers, isn_ ),
                                 !isSyn,
                                 con.substr( i, min( TCPConfig::MAX_PAYLOAD_SIZE, con.size() - i ) ),
-                                min( TCPConfig::MAX_PAYLOAD_SIZE, con.size() - i ) < window_sizee - senquenceNumbers
-                                  ? i + TCPConfig::MAX_PAYLOAD_SIZE >= con.size() + !isSyn ? reader().is_finished()
-                                                                                           : false
-                                  : false,
+                                min( TCPConfig::MAX_PAYLOAD_SIZE, con.size() - i )
+                                    < window_sizee - senquenceNumbers - !isSyn
+                                  && i + TCPConfig::MAX_PAYLOAD_SIZE >= con.size() && reader().is_finished(),
                                 reader().has_error() };
+
     transmit( makePake );
     isFin = makePake.FIN;
     isSyn = true;
